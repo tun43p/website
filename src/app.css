@@ -1,0 +1,296 @@
+@import "tailwindcss";
+
+/* A tmux session: a whoami pane, a pane running a btop-like monitor, and the green status bar. */
+@theme {
+  --color-ink: #000;
+  --color-bone: #e8e6e1;
+  --color-ash: #8f8d88;
+  --color-dim: #57554f;
+  --color-rule: #262624;
+  --color-accent: #43e3b3;
+  --color-warn: #f5c344;
+  --color-hot: #ff5c39;
+  --color-bar: #43e3b3;
+  --color-on-bar: #000;
+  --font-mono: "Martian Mono", ui-monospace, Menlo, monospace;
+}
+
+/* light palette: darker accent and hot so text keeps 4.5:1 on the light background;
+   the tmux bar stays bright green with black text in both themes */
+:root[data-theme="light"] {
+  --color-ink: #fbfbf8;
+  --color-bone: #1d1d1b;
+  --color-ash: #6b6964;
+  --color-dim: #9a978f;
+  --color-rule: #e3e2dd;
+  --color-accent: #08785a;
+  --color-warn: #e0a800;
+  --color-hot: #d23d1c;
+}
+
+html,
+body {
+  background: var(--color-ink);
+  color: var(--color-bone);
+}
+
+body {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-stretch: 87.5%;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-rule) transparent;
+}
+
+* {
+  scrollbar-color: inherit;
+  scrollbar-width: inherit;
+}
+
+a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-dim);
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+:focus-visible {
+  outline: 1px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-ink);
+}
+
+/* tmux layout */
+.desk {
+  display: grid;
+  gap: 1px;
+  background: var(--color-rule);
+  min-height: 100dvh;
+  padding-bottom: 24px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1100px) {
+  .desk {
+    height: 100dvh;
+    padding-bottom: 0;
+    grid-template-rows: auto minmax(0, 1fr) 24px;
+  }
+}
+
+.pane {
+  background: var(--color-ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+
+.pane > header {
+  padding: 6px 12px;
+  color: var(--color-ash);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+/* tmux colors the active pane */
+.desk[data-active="shell"] > [data-pane="shell"] > header,
+.desk[data-active="main"] > [data-pane="main"] > header {
+  color: var(--color-accent);
+}
+
+/* C-b z: the active pane takes the whole window */
+.desk[data-zoom="shell"] > [data-pane="main"],
+.desk[data-zoom="main"] > [data-pane="shell"] {
+  display: none;
+}
+
+.desk[data-zoom="shell"] [data-screen] {
+  flex: 1;
+  height: auto;
+  max-height: none;
+}
+
+@media (min-width: 1100px) {
+  .desk[data-zoom] {
+    grid-template-rows: minmax(0, 1fr) 24px;
+  }
+}
+
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 2;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  background: var(--color-bar);
+  color: var(--color-on-bar);
+}
+
+@media (min-width: 1100px) {
+  .bar {
+    position: static;
+  }
+}
+
+.bar a {
+  text-decoration: none;
+  padding: 0 0.6em;
+  line-height: 24px;
+}
+
+.bar a:hover {
+  background: var(--color-ink);
+  color: var(--color-accent);
+}
+
+.bar :focus-visible {
+  outline-color: var(--color-on-bar);
+  outline-offset: -2px;
+}
+
+/* btop layout: rounded boxes with the title cut into the top border */
+.top {
+  display: grid;
+  gap: 22px 14px;
+  padding: 20px 14px 18px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 220px auto auto 420px auto;
+  grid-template-areas: "cpu" "mem" "git" "proc" "info";
+  flex: 1;
+  min-height: 0;
+}
+
+@media (min-width: 1100px) {
+  .top {
+    grid-template-columns: minmax(0, 1fr) 26rem;
+    grid-template-rows: minmax(180px, 0.8fr) auto minmax(0, 1fr);
+    grid-template-areas:
+      "cpu mem"
+      "proc git"
+      "proc info";
+  }
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid var(--color-dim);
+  border-radius: 7px;
+  padding: 14px 14px 12px;
+}
+
+.box > .label,
+.box > .hint {
+  position: absolute;
+  left: 10px;
+  padding: 0 5px;
+  background: var(--color-ink);
+  line-height: 1;
+}
+
+.box > .label {
+  top: -0.5em;
+  color: var(--color-bone);
+}
+
+.box > .hint {
+  bottom: -0.5em;
+  left: auto;
+  right: 10px;
+  color: var(--color-ash);
+}
+
+/* btop meter: a row of cells filled green to yellow to red */
+.meter {
+  height: 9px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--color-rule) 0 5px,
+    transparent 5px 7px
+  );
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(
+      90deg,
+      var(--color-accent),
+      var(--color-warn) 60%,
+      var(--color-hot)
+    )
+    0 0 / var(--track, 100%) 100%;
+  mask: repeating-linear-gradient(90deg, #000 0 5px, transparent 5px 7px);
+}
+
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--color-bone);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caret::after {
+    animation: none;
+  }
+}
+
+/* the block caret stands in for the native one until the prompt gets focus */
+.prompt:focus-within .caret {
+  display: none;
+}
+
+.prompt:focus-within input {
+  margin-left: 1ch;
+}
+
+/* the native caret already shows focus; an outline box would break the terminal look */
+.prompt input:focus-visible {
+  outline: none;
+}
+
+/* sl: the train crosses the shell pane once */
+.sl {
+  animation: sl 5s linear forwards;
+}
+
+@keyframes sl {
+  from {
+    transform: translateX(100vw);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl {
+    animation: none;
+  }
+}

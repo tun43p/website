@@ -1,0 +1,32 @@
+{
+  "name": "tun43p",
+  "type": "module",
+  "scripts": {
+    "predev": "bun run contributions",
+    "dev": "bun --bun vinxi dev",
+    "prebuild": "bun run contributions",
+    "build": "bun --bun vinxi build",
+    "start": "bun --bun vinxi start",
+    "lint": "bun --bun eslint . --ext .ts,.tsx",
+    "format": "bun --bun prettier --write .",
+    "contributions": "bun scripts/contributions.mjs"
+  },
+  "dependencies": {
+    "@solidjs/meta": "^0.29.4",
+    "@solidjs/router": "^0.15.0",
+    "@solidjs/start": "^1.1.0",
+    "solid-js": "^1.9.5",
+    "vinxi": "^0.5.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.25.1",
+    "@tailwindcss/vite": "^4.0.7",
+    "eslint": "^9.25.1",
+    "eslint-config-prettier": "^10.1.2",
+    "prettier": "^3.5.3",
+    "tailwindcss": "^4.0.7",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.31.1"
+  },
+  "packageManager": "bun@1.4.5"
+}
