@@ -12,7 +12,6 @@ import {
   LINKEDIN_PROFILE_URL,
 } from "~/core/constants";
 import { PROCS } from "~/core/content";
-import { NOTES } from "~/core/notes";
 import { watchSystemTheme } from "~/core/theme";
 import BaseLayout from "~/layouts/base";
 
@@ -79,11 +78,6 @@ export default function HomeRoute(): JSX.Element {
     clearTimeout(messageTimer);
     setMessage(text);
     messageTimer = setTimeout(() => setMessage(""), 2500);
-  };
-
-  const openNote = (name: string): void => {
-    setPage({ title: `notes/${name}.md`, text: NOTES[name] });
-    setActive("main");
   };
 
   const focusPane = (pane: PaneId): void => {
@@ -255,7 +249,6 @@ export default function HomeRoute(): JSX.Element {
             touched = true;
             setSel(i);
           }}
-          openNote={openNote}
         />
 
         <Show

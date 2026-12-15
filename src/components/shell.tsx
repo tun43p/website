@@ -2,15 +2,13 @@ import { createSignal, Index, JSX, Show } from "solid-js";
 
 import { EMAIL, JOFNU_URL } from "~/core/constants";
 import { LINKS, PROCS, STATE } from "~/core/content";
-import { NOTES } from "~/core/notes";
 import { applyTheme, currentTheme, type Theme, THEMES } from "~/core/theme";
 
 const HELP: [string, string][] = [
   ["help", "this list"],
   ["whoami", "who runs this machine"],
-  ["ls", "what i work on, and my notes"],
+  ["ls", "what i work on"],
   ["cat <name>", "details about one of them"],
-  ["less <note>", "read a note"],
   ["ps", "the process table"],
   ["cowsay <text>", "let the cow say it"],
   ["sl", "for when you mistype ls"],
@@ -31,8 +29,6 @@ const COMMANDS = [
 const ARGS: Record<string, string[]> = {
   cat: PROCS.map((p) => p.name),
   open: Object.keys(LINKS),
-  less: Object.keys(NOTES),
-  ls: ["notes"],
   theme: THEMES,
 };
 
@@ -99,7 +95,6 @@ function Prompt(props: { children?: JSX.Element }): JSX.Element {
 
 export default function ShellComponent(props: {
   select: (_i: number) => void;
-  openNote: (_name: string) => void;
 }): JSX.Element {
   const [entries, setEntries] = createSignal<Entry[]>([
     { cmd: "whoami", out: (): JSX.Element => <Card main /> },
@@ -139,35 +134,14 @@ export default function ShellComponent(props: {
       case "whoami":
         return () => <Card />;
       case "ls":
-        if (arg === "notes" || arg === "notes/") {
-          return () => (
-            <p class="flex flex-wrap gap-x-[2ch]">
-              <Index each={Object.keys(NOTES)}>
-                {(n) => <span>{n()}</span>}
-              </Index>
-            </p>
-          );
-        }
         if (arg) return () => `ls: ${arg}: no such file or directory`;
         return () => (
           <p class="flex flex-wrap gap-x-[2ch]">
             <Index each={PROCS}>
               {(p) => <span class={STATE[p().state][1]}>{p().name}</span>}
             </Index>
-            <span class="font-bold">notes/</span>
           </p>
         );
-      case "less": {
-        const name = arg.replace(/^notes\//, "").replace(/\.md$/, "");
-        if (!(name in NOTES)) {
-          return () =>
-            arg
-              ? `less: ${arg}: no such file or directory`
-              : "less: missing file, try ls notes";
-        }
-        props.openNote(name);
-        return () => `opened notes/${name}.md, q to close it`;
-      }
       case "cowsay":
         return () => <pre>{cowsay(arg)}</pre>;
       case "sl":
@@ -177,7 +151,6 @@ export default function ShellComponent(props: {
           </div>
         );
       case "cat": {
-        if (arg.startsWith("notes/")) return run(`less ${arg}`);
         const i = PROCS.findIndex((p) => p.name === arg);
         if (i < 0) {
           return () =>
