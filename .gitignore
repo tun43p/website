@@ -30,3 +30,6 @@ Thumbs.db
 
 # Generated at build time by scripts/contributions.mjs
 src/core/contributions.json
+
+# Generated at build time by scripts/dashboard.mjs
+public/dashboard-*.svg

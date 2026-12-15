@@ -4,12 +4,13 @@
   "scripts": {
     "predev": "bun run contributions",
     "dev": "bun --bun vinxi dev",
-    "prebuild": "bun run contributions",
+    "prebuild": "bun run contributions && bun run dashboard",
     "build": "bun --bun vinxi build",
     "start": "bun --bun vinxi start",
     "lint": "bun --bun eslint . --ext .ts,.tsx",
     "format": "bun --bun prettier --write .",
-    "contributions": "bun scripts/contributions.mjs"
+    "contributions": "bun scripts/contributions.mjs",
+    "dashboard": "bun scripts/dashboard.mjs"
   },
   "dependencies": {
     "@solidjs/meta": "^0.29.4",
